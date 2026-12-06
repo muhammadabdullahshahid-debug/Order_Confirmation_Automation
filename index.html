@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Confirmation Dashboard</title>
+<style>
+:root{--navy:#0B1F3A;--blue:#1E5BC6;--bg:#F3F6FB;--card:#fff;--line:#DCE5F2;--ink:#14202E;--mute:#5B6573;
+--pend:#B7791F;--pendbg:#FDF3DC;--conf:#1F7A4D;--confbg:#DFF3E8;--addr:#1E5BC6;--addrbg:#E3EDFC;--canc:#6B7280;--cancbg:#ECEEF1;--rev:#B42318;--revbg:#FDE7E4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;font-weight:650}
+header p{margin:0;color:#B9CBE8;font-size:12.5px}
+nav{display:flex;gap:4px}
+nav button{background:transparent;border:0;color:#B9CBE8;padding:8px 14px;border-radius:6px;font:inherit;cursor:pointer}
+nav button.on{background:#1B3358;color:#fff}
+main{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
+.banner{background:#FFF7E0;border:1px solid #F1DDA1;color:#6B4E0A;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{margin:0 0 12px;font-size:15px}
+.strip{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;margin-bottom:16px}
+.strip button{flex:1 1 130px;text-align:left;background:none;border:0;border-right:1px solid var(--line);padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.strip button:last-child{border-right:0}
+.strip button.on{background:var(--navy);color:#fff}
+.strip b{display:block;font-size:24px;line-height:1.1;font-weight:650}
+.strip span{font-size:12.5px;color:var(--mute)}
+.strip button.on span{color:#B9CBE8}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}
+tr.row:hover{background:#F7FAFF}
+tr.sel{background:#EEF4FF}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-pend{background:var(--pendbg);color:var(--pend)}.s-conf{background:var(--confbg);color:var(--conf)}
+.s-addr{background:var(--addrbg);color:var(--addr)}.s-canc{background:var(--cancbg);color:var(--canc)}.s-rev{background:var(--revbg);color:var(--rev)}
+.sub{color:var(--mute);font-size:12.5px}
+.empty{padding:28px 10px;text-align:center;color:var(--mute)}
+.msg{padding:9px 0;border-bottom:1px solid var(--line)}
+.msg:last-child{border-bottom:0}
+.msg .who{font-weight:600;font-size:12.5px}
+.in{color:var(--blue)}.out{color:var(--conf)}
+label{display:block;font-weight:600;font-size:12.5px;margin:10px 0 4px}
+input,textarea{width:100%;padding:9px 10px;border:1px solid #C3D0E6;border-radius:7px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;margin-top:14px}
+.btn.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn:disabled{opacity:.6;cursor:wait}
+.note{margin-top:10px;padding:9px 11px;border-radius:7px;font-size:13px;display:none}
+.note.ok{display:block;background:var(--confbg);color:var(--conf)}.note.err{display:block;background:var(--revbg);color:var(--rev)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hide{display:none}
+.settings{max-width:720px}
+.settings p{color:var(--mute);margin:0 0 8px}
+code{background:#EEF2F8;padding:1px 5px;border-radius:4px;font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Order Confirmation</h1><p>Orders waiting for the customer, confirmed, changed or cancelled</p></div>
+  <nav><button id="tabO" class="on">Orders</button><button id="tabS">Settings</button></nav>
+</header>
+<main>
+  <div id="viewO">
+    <div id="demo" class="banner hide">You are looking at sample data. Add your webhook links in Settings to see real orders.</div>
+    <div id="strip" class="strip"></div>
+    <div class="grid">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <h2 id="tableTitle">Orders</h2>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h2 id="msgTitle">Latest messages</h2>
+          <div id="msgs"></div>
+        </div>
+      </div>
+      <aside class="card">
+        <h2>Add a test order</h2>
+        <p class="sub" style="margin:0 0 4px">Sends the order to the Order Intake workflow, the same way a store webhook would.</p>
+        <form id="f" novalidate>
+          <label for="orderId">Order ID</label><input id="orderId" required>
+          <label for="customerName">Customer name</label><input id="customerName" required placeholder="Ali Raza">
+          <label for="phone">Phone</label><input id="phone" required inputmode="tel" placeholder="03001234567">
+          <label for="address">Address</label><textarea id="address" required placeholder="House 12, Street 5, Gulberg, Lahore"></textarea>
+          <label for="items">Items</label><textarea id="items" required placeholder="2 x Cotton Kurta (M)"></textarea>
+          <label for="total">Total (Rs.)</label><input id="total" required inputmode="numeric" placeholder="3500">
+          <button class="btn" id="send" type="submit">Send order</button>
+        </form>
+        <div id="fnote" class="note"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="viewS" class="hide">
+    <div class="card settings">
+      <h2>Webhook links</h2>
+      <p>Paste the production URLs from your n8n workflows. They are saved in this browser only.</p>
+      <label for="urlIntake">Order Intake webhook (receives new orders)</label>
+      <input id="urlIntake" placeholder="https://your-n8n.com/webhook/new-order">
+      <p class="sub" style="margin-top:4px">Workflow 1, Node 1. Method POST.</p>
+      <label for="urlData">Dashboard Data webhook (returns orders and messages)</label>
+      <input id="urlData" placeholder="https://your-n8n.com/webhook/dashboard-data">
+      <p class="sub" style="margin-top:4px">The Dashboard Data workflow. Method GET.</p>
+      <button class="btn" id="save">Save links</button>
+      <button class="btn alt" id="clear">Use sample data</button>
+      <div id="snote" class="note"></div>
+      <p class="sub" style="margin-top:14px">In both Webhook nodes, set <code>Options &gt; Allowed Origins (CORS)</code> to <code>*</code> or the address where this page is hosted. Use the production URL, not the test URL, and keep the workflows active.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const STATUS = [
+  ['All', 'All orders', ''], ['Pending Confirmation', 'Waiting for customer', 's-pend'],
+  ['Confirmed', 'Confirmed', 's-conf'], ['Address Updated', 'Address changed', 's-addr'],
+  ['Needs Review', 'Needs review', 's-rev'], ['Cancelled', 'Cancelled', 's-canc']
+];
+const cls = s => (STATUS.find(x => x[0] === s) || [0, 0, 's-canc'])[2];
+const ago = m => new Date(Date.now() - m * 60000).toISOString();
+const DEMO = {
+  orders: [
+    { 'Order ID': 'ORD-1005', 'Customer Name': 'Sara Khan', Items: '1 x Lawn Suit (L)', Total: 4200, Status: 'Needs Review', Created: ago(35) },
+    { 'Order ID': 'ORD-1004', 'Customer Name': 'Bilal Ahmed', Items: '3 x Phone Case', Total: 2400, Status: 'Pending Confirmation', Created: ago(90) },
+    { 'Order ID': 'ORD-1003', 'Customer Name': 'Hina Malik', Items: '2 x Face Serum', Total: 5600, Status: 'Address Updated', Created: ago(200) },
+    { 'Order ID': 'ORD-1002', 'Customer Name': 'Usman Ali', Items: '1 x Sneakers (42)', Total: 7900, Status: 'Confirmed', Created: ago(420) },
+    { 'Order ID': 'ORD-1001', 'Customer Name': 'Ali Raza', Items: '2 x Cotton Kurta (M)', Total: 3500, Status: 'Cancelled', Created: ago(600) }
+  ],
+  messages: [
+    { 'Order ID': 'ORD-1005', Direction: 'Received', 'Message Text': 'delivery kab tak hogi?', Created: ago(30) },
+    { 'Order ID': 'ORD-1005', Direction: 'Sent', 'Message Text': 'Thank you for your message. Our team will contact you shortly.', Intent: 'question', Created: ago(29) },
+    { 'Order ID': 'ORD-1003', Direction: 'Received', 'Message Text': 'address change karo, house 7 street 2 Model Town', Created: ago(150) },
+    { 'Order ID': 'ORD-1002', Direction: 'Received', 'Message Text': 'haan bhej do', Created: ago(380) }
+  ]
+};
+let data = DEMO, live = false, filter = 'All', picked = '';
+const f = (r, k) => (r.fields && r.fields[k] !== undefined) ? r.fields[k] : r[k];
+const norm = v => String((v && v.name) || v || '').trim();
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = v => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+const created = r => r.createdTime || f(r, 'Created') || '';
+
+function render() {
+  const orders = (data.orders || []).filter(r => r && (r.id || f(r, 'Order ID'))).sort((a, b) => new Date(created(b)) - new Date(created(a)));
+  const count = s => s === 'All' ? orders.length : orders.filter(r => norm(f(r, 'Status')) === s).length;
+  $('strip').innerHTML = STATUS.map(([k, label]) =>
+    `<button class="${filter === k ? 'on' : ''}" data-k="${esc(k)}"><b>${count(k)}</b><span>${label}</span></button>`).join('');
+  $('strip').querySelectorAll('button').forEach(b => b.onclick = () => { filter = b.dataset.k; render(); });
+  const shown = orders.filter(r => filter === 'All' || norm(f(r, 'Status')) === filter);
+  $('tableTitle').textContent = filter === 'All' ? 'Orders' : (STATUS.find(x => x[0] === filter) || [0, filter])[1];
+  $('rows').innerHTML = shown.length ? shown.map(r => {
+    const id = f(r, 'Order ID'), st = norm(f(r, 'Status'));
+    return `<tr class="row ${picked === id ? 'sel' : ''}" data-id="${esc(id)}"><td><b>${esc(id)}</b></td>
+      <td>${esc(f(r, 'Customer Name'))}<div class="sub">${esc(f(r, 'Phone') || '')}</div></td>
+      <td>${esc(f(r, 'Items'))}</td><td>Rs. ${Number(f(r, 'Total') || 0).toLocaleString()}</td>
+      <td><span class="badge ${cls(st)}">${esc(st || 'Unknown')}</span></td><td class="sub">${esc(when(created(r)))}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">No orders here yet. Add a test order from the form.</td></tr>';
+  $('rows').querySelectorAll('tr.row').forEach(t => t.onclick = () => { picked = picked === t.dataset.id ? '' : t.dataset.id; render(); });
+  let msgs = (data.messages || []).filter(m => m && f(m, 'Message Text'));
+  if (picked) msgs = msgs.filter(m => f(m, 'Order ID') === picked);
+  msgs.sort((a, b) => new Date(created(b)) - new Date(created(a)));
+  $('msgTitle').textContent = picked ? 'Messages for ' + picked + ' (click the row again to clear)' : 'Latest messages';
+  $('msgs').innerHTML = msgs.length ? msgs.slice(0, 8).map(m => {
+    const inc = norm(f(m, 'Direction')) === 'Received', it = norm(f(m, 'Intent'));
+    return `<div class="msg"><div class="who ${inc ? 'in' : 'out'}">${inc ? 'Customer' : 'Store'} on ${esc(f(m, 'Order ID'))}
+      <span class="sub">${esc(when(created(m)))}${it ? ' - understood as ' + esc(it) : ''}</span></div>${esc(f(m, 'Message Text'))}</div>`;
+  }).join('') : '<div class="empty">No messages yet.</div>';
+  $('demo').classList.toggle('hide', live);
+}
+
+async function load() {
+  const url = store.get('urlData');
+  if (!url) { data = DEMO; live = false; return render(); }
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let j = await res.json(); if (Array.isArray(j)) j = j[0] || {};
+    data = { orders: j.orders || [], messages: j.messages || [] }; live = true;
+  } catch (e) { data = DEMO; live = false; $('demo').textContent = 'Could not load live data (' + e.message + '). Check the Dashboard Data link and the CORS setting in Settings.'; render(); $('demo').classList.remove('hide'); return; }
+  render();
+}
+
+function tab(on) {
+  $('viewO').classList.toggle('hide', on !== 'O'); $('viewS').classList.toggle('hide', on !== 'S');
+  $('tabO').classList.toggle('on', on === 'O'); $('tabS').classList.toggle('on', on === 'S');
+}
+$('tabO').onclick = () => tab('O'); $('tabS').onclick = () => tab('S');
+$('urlIntake').value = store.get('urlIntake'); $('urlData').value = store.get('urlData');
+const say = (id, cls, t) => { const n = $(id); n.className = 'note ' + cls; n.textContent = t; };
+$('save').onclick = () => {
+  store.set('urlIntake', $('urlIntake').value.trim()); store.set('urlData', $('urlData').value.trim());
+  say('snote', 'ok', 'Links saved. Loading your orders.'); tab('O'); load();
+};
+$('clear').onclick = () => { store.set('urlData', ''); $('urlData').value = ''; say('snote', 'ok', 'Showing sample data.'); load(); };
+
+const newId = () => 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+$('orderId').value = newId();
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const url = store.get('urlIntake');
+  if (!url) return say('fnote', 'err', 'Add the Order Intake webhook link in Settings first.');
+  const body = {
+    orderId: $('orderId').value.trim(), customerName: $('customerName').value.trim(), phone: $('phone').value.trim(),
+    address: $('address').value.trim(), items: $('items').value.trim(), total: Number($('total').value)
+  };
+  if (Object.values(body).some(v => v === '' || v !== v)) return say('fnote', 'err', 'Fill in every field. Total must be a number.');
+  $('send').disabled = true;
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    let j = {}; try { j = await res.json(); } catch (x) {}
+    if (!res.ok || j.ok === false) throw new Error(j.message || 'HTTP ' + res.status);
+    say('fnote', 'ok', 'Order ' + body.orderId + ' sent. The confirmation message is on its way.');
+    $('f').reset(); $('orderId').value = newId(); setTimeout(load, 2500);
+  } catch (err) { say('fnote', 'err', 'Order not sent: ' + err.message); }
+  $('send').disabled = false;
+};
+
+render(); load(); setInterval(() => { if (store.get('urlData')) load(); }, 30000);
+</script>
+</body>
+</html>
